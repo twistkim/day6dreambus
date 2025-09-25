@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>타로 카드 뽑기</title>
+  <style>
+
+    @font-face {
+        font-family: 'Gangwon-Education-Saeum';
+        src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2201-2@1.0/GangwonEduSaeeum_OTFMediumA.woff') format('woff');
+        font-weight: normal;
+        font-display: swap;
+    }
+    html {
+      background: black;
+      border: 2px solid white;
+      padding: 5px;
+      margin :4px;
+    }
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Arial', sans-serif;
+      /* display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh; */
+    }
+    #popup-image {
+      width: 100%; height: auto; border-radius: 10px; margin:0 auto;
+    }
+
+    .card-container {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      align-items: start;
+    }
+
+    .card {
+      width: 100%;
+      aspect-ratio: 5 / 8.2;
+      background-image: url('./img/trot_img.png');
+      background-size: cover;
+      transform-origin: bottom center;
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      transform: scale(1.1) translateY(-10px);
+      z-index: 10;
+    }
+
+    .card .overlay {
+      position: absolute;
+      bottom: 5px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.6);
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 5px;
+      font-size: 14px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .card:hover .overlay {
+      opacity: 1;
+    }
+
+    /* 모바일 대응 */
+    @media (max-width: 600px) {
+      .card-container {
+        grid-template-columns: repeat(2, 1fr);
+        height: auto;
+        overflow: visible;
+      }
+      .card {
+        /* width and height removed for full grid cell fill */
+      }
+    }
+
+    /* 팝업 */
+    .popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+
+      padding: 20px;
+ 
+      box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+      display: none;
+      z-index: 9999;
+      max-width: 90%;
+    }
+
+    .popup h2 {
+      margin-top: 0;
+    }
+
+    .popup button {
+      margin-top: 10px;
+      padding: 6px 12px;
+    }
+
+    .popup-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 9998;
+      display: none;
+    }
+
+    .title-img-wrapper {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .pctitle {
+      width: 100%;
+      max-width: 600px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .mtitle {
+      width: 100%;
+      max-width: 300px;
+      display: none;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 600px) {
+      .pctitle {
+        display: none;
+      }
+      .mtitle {
+        display: block;
+      }
+    }
+
+    .corner-icons {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 20px;
+    }
+
+    .top-corners {
+      position: relative;
+    }
+
+    .bottom-corners {
+      position: relative;
+    }
+    
+    
+    @media (max-width: 600px) {
+      .popup {
+        max-width: 90vw;
+        width: 90vw;
+        padding: 0;
+      }
+
+      .popup img {
+        max-width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      #popup-image {
+        width: 100%; height: auto; border-radius: 10px; margin:0 auto;
+      }
+    }
+
+    /* PC 화면에서 팝업 크기 조정 */
+    @media (min-width: 768px) {
+      .popup {
+        max-width: 30%;
+      }
+    }
+    .title-img-wrapper {
+      width: 100px;
+      margin: 0 auto;
+    }
+    .title-wrapper h1 {
+      color: white; font-size: 45px; line-height: 40px; margin-bottom: 10px; font-family: 'Gangwon-Education-Saeum'; text-align: center;
+    }
+    .title-wrapper p {
+      color: #ccc; font-size: 30px; line-height: 10px; font-family: 'Gangwon-Education-Saeum'; text-align: center;
+    }
+    @media (max-width: 600px) {
+      .title-wrapper h1 {
+      color: white; font-size: 30px; line-height: 42px; margin-bottom: 10px; font-family: 'Gangwon-Education-Saeum'; text-align: center;
+      }
+      .title-wrapper p {
+        color: #ccc; font-size: 22px; line-height: 5px; font-family: 'Gangwon-Education-Saeum'; text-align: center;
+      }
+    }
+
+    
+  .pc-title-line1,
+  .pc-title-line2 {
+    display: block;
+    margin: 0 auto;
+  }
+
+  .mobile-title-line1,
+  .mobile-title-line2 {
+    display: none;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 600px) {
+    .pc-title-line1,
+    .pc-title-line2 {
+      display: none;
+    }
+
+    .mobile-title-line1,
+    .mobile-title-line2 {
+      display: block;
+    }
+  }
+  </style>
+</head>
+<body>
+
+  <div class="corner-icons top-corners">
+    <img src="./img/icno1.png" width="50" />
+    <img src="./img/icno2.png" width="50" />
+  </div>
+
+  <div class="main-wrapper" style="max-width: 900px; margin: 0 auto; padding: 40px 20px; overflow: visible;">
+    
+    <div class="title-img-wrapper" style="margin-bottom:10px;">
+      <img src="./img/main.svg" width="100" />
+    </div>
+    <div class="title-wrapper">
+      
+      <img src="./img/pc_02.svg" class="pc-title-line2" alt="pc title 2" width="900px" style="margin-bottom:23px;"/>
+      <img src="./img/m_02.svg" class="pc-title-line1" alt="pc title 1" width="500px"/>
+
+      
+      <img src="./img/pc_01.svg" class="mobile-title-line2" alt="mobile title 2" width="300px" style="margin-bottom:5px;" />
+      <img src="./img/m_01.svg" class="mobile-title-line1" alt="mobile title 1" width="200px" />
+    </div>
+
+    <div class="card-container" style="margin-top:10px;">
+      <div class="card" data-index="1"><div class="overlay"></div></div>
+      <div class="card" data-index="2"><div class="overlay"></div></div>
+      <div class="card" data-index="3"><div class="overlay"></div></div>
+      <div class="card" data-index="4"><div class="overlay"></div></div>
+      <div class="card" data-index="5"><div class="overlay"></div></div>
+      <div class="card" data-index="6"><div class="overlay"></div></div>
+      <div class="card" data-index="7"><div class="overlay"></div></div>
+      <div class="card" data-index="8"><div class="overlay"></div></div>
+    </div>
+  </div>
+
+  <div class="corner-icons bottom-corners">
+    <img src="./img/icno3.png" width="50" />
+    <img src="./img/icno4.png" width="50" />
+  </div>
+
+  <div class="popup-overlay"></div>
+  <div class="popup">
+    <img id="popup-image" src="" alt="카드 이미지" style="" />
+  </div>
+
+  <script>
+    const cards = document.querySelectorAll('.card');
+    const container = document.querySelector('.card-container');
+    const shuffledCards = Array.from(cards).sort(() => Math.random() - 0.5);
+    shuffledCards.forEach(card => container.appendChild(card));
+
+    const popup = document.querySelector('.popup');
+    const overlay = document.querySelector('.popup-overlay');
+    const popupImage = document.getElementById('popup-image');
+
+    const cardImages = [
+      './img/front/01.png', './img/front/02.png', './img/front/21.png', './img/front/22.png',
+      './img/front/31.png', './img/front/32.png', './img/front/41.png', './img/front/42.png'
+    ];
+
+    cards.forEach(card => {
+      card.addEventListener('click', () => {
+        const index = parseInt(card.getAttribute('data-index')) - 1;
+        popupImage.src = cardImages[index];
+        popup.style.display = 'block';
+        overlay.style.display = 'block';
+      });
+    });
+
+    function closePopup() {
+      popup.style.display = 'none';
+      overlay.style.display = 'none';
+    }
+
+    overlay.addEventListener('click', closePopup);
+  </script>
+</body>
+</html>
